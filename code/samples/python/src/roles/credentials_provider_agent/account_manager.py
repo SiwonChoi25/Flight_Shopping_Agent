@@ -83,6 +83,32 @@ _account_db = {
                     "postal_code": "00000",
                 },
             },
+            "card3": {
+                "type": "CARD",
+                "alias": "Mastercard ending in 2424",
+                "network": [{"name": "mastercard", "formats": ["DPAN"]}],
+                "cryptogram": "fake_cryptogram_mcx242",
+                "token": "5555000000002424",
+                "card_holder_name": "Bugs Bunny",
+                "card_expiration": "08/2028",
+                "card_billing_address": {
+                    "country": "US",
+                    "postal_code": "00000",
+                },
+            },
+            "card4": {
+                "type": "CARD",
+                "alias": "Mastercard Business ending in 7777",
+                "network": [{"name": "mastercard", "formats": ["DPAN"]}],
+                "cryptogram": "fake_cryptogram_mcb777",
+                "token": "5555000000007777",
+                "card_holder_name": "Bugs Bunny",
+                "card_expiration": "03/2029",
+                "card_billing_address": {
+                    "country": "US",
+                    "postal_code": "00000",
+                },
+            },
             "bank_account1": {
                 "type": "BANK_ACCOUNT",
                 "account_number": "111",

@@ -1,0 +1,42 @@
+{
+  "name": "FlightMerchantAgent",
+  "description": "A travel merchant agent that returns bookable flight itineraries.",
+  "url": "http://localhost:8001/a2a/flight_merchant_agent",
+  "preferredTransport": "JSONRPC",
+  "protocolVersion": "0.3.0",
+  "version": "1.0.0",
+  "defaultInputModes": ["json"],
+  "defaultOutputModes": ["json"],
+  "capabilities": {
+      "extensions": [
+        {
+          "uri": "https://github.com/google-agentic-commerce/ap2/v1",
+          "description": "Supports the Agent Payments Protocol.",
+          "required": true
+        },
+        {
+          "uri": "https://sample-card-network.github.io/paymentmethod/types/v1",
+          "description": "Supports the Sample Card Network payment method extension",
+          "required": true
+        }
+      ]
+  },
+    "skills": [
+    {
+      "id": "search_flights",
+      "name": "Search Flights",
+      "description": "Searches the travel merchant's flight catalog and returns carts for matching itineraries.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "catalog_search": {
+            "type": "string",
+            "description": "A string representing the user's flight search query."
+          }
+        },
+        "required": ["catalog_search"]
+      },
+      "tags": ["merchant", "search", "flights", "travel"]
+    }
+  ]
+}

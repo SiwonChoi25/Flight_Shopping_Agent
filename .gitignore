@@ -188,6 +188,8 @@ Thumbs.db
 # AP2 sample runtime state (generated per run by scenario run scripts)
 .temp-db/
 .adk/
+.runtime/
+.uv-cache/
 
 ### Gradle ###
 .gradle
