@@ -1,165 +1,119 @@
-# Agent Payments Protocol (AP2)
+# Flight Shopping Agent
 
-[![Apache License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/google-agentic-commerce/AP2)
+[English README](README.en.md)
 
-<!-- markdownlint-disable MD041 -->
-<p align="center">
-  <img src="docs/assets/ap2_graphic.png" alt="Agent Payments Protocol Graphic">
-</p>
+Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 예약 데모입니다.
 
-This repository contains code samples and demos of the Agent Payments Protocol.
+사용자가 항공권 예약 요청을 보내면 `flight_shopping_agent`가 조건에 맞는 왕복 항공편을 찾고, 결제 수단을 선택하게 한 뒤, AP2 checkout/payment mandate를 생성하고, mock OTP 결제를 완료해 최종 결제 영수증까지 보여주는 흐름입니다.
 
-## Intro to AP2 Video
+## 데모 구성
 
-[![A2A Intro Video](https://img.youtube.com/vi/jSHj0z9Gi24/hqdefault.jpg)](https://youtu.be/jSHj0z9Gi24?si=JyzMu2wZCMpVuxvv)
+- `flight_shopping_agent`: 사용자가 대화하는 항공권 쇼핑 에이전트
+- `flight_merchant_agent`: mock 항공권 데이터를 제공하는 항공권 판매 에이전트
+- `credentials_provider_agent`: mock 결제 카드 정보를 제공하는 에이전트
+- `merchant_payment_processor_agent`: mock OTP 카드 결제를 처리하는 에이전트
+- Flight Shopping Agent에 맞게 커스터마이징한 ADK Web UI
+- 완료된 예약/결제 결과를 모아서 볼 수 있는 `최종결제영수증` 메뉴
 
-### AP2 on The Agent Factory - September 2025
+## 주요 시나리오
 
-[![The Agent Factory (September 2025) - Episode 8: Agent payments, can you do my shopping?](https://img.youtube.com/vi/T1MtWnEYXM0/hqdefault.jpg)](https://youtu.be/T1MtWnEYXM0?si=QkJWnAiav0JAP9F6)
+도쿄 항공권 예약 예시:
 
-## About the Samples
+```text
+Verbose 모드로 진행해줘. 내가 9월 4일~6일 도쿄로 여행을 가는데, 인천공항에서 출발할거야. 4일 오전 출발, 6일 오후 귀국편 왕복 항공편을 예약해줘. 예산은 40만원 이하로, 직항편을 예약해줘.
+```
 
-These samples use [Agent Development Kit (ADK)](https://google.github.io/adk-docs/) and Gemini 3.1 Flash Lite Preview.
+하와이 항공권 예약 예시:
 
-The Agent Payments Protocol doesn't require the use of either. While these were
-used in the samples, you're free to use any tools you prefer to build your
-agents.
+```text
+Verbose 모드로 진행해줘. 10월 22일~25일 하와이 여행 왕복 비행기표를 예약해줘. 이코노미 직항편으로, 예산은 200만원 이하야. 22일 오후 비행기, 25일 오후 비행기로 구해줘.
+```
 
-## Navigating the Repository
+결제 과정에서 mock OTP를 물어보면 아래 값을 입력합니다.
 
-The top-level layout is:
+```text
+123
+```
 
-- [**`docs/`**](docs/) — specification, flows, FAQ, and MkDocs sources.
-- [**`code/`**](code/) — all source code, organized by artifact:
-    - [**`code/sdk/`**](code/sdk/) — the AP2 SDK (Python lives at
-      [`code/sdk/python/ap2/`](code/sdk/python/ap2/)).
-    - [**`code/samples/`**](code/samples/) — reference implementations and
-      scenarios.
-    - [**`code/web-client/`**](code/web-client/) — the demo web client
-      (Vite + React).
+## 실행 준비
 
-The **`samples`** directory contains a collection of curated scenarios meant to
-demonstrate the key components of the Agent Payments Protocol.
+필요한 것:
 
-The scenarios can be found in:
+- Python 3.11 이상
+- [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
+- [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 Google API Key
 
-- [**`code/samples/python/scenarios`**](code/samples/python/scenarios) — Python.
-- [**`code/samples/go/scenarios`**](code/samples/go/scenarios) — Go.
-- [**`code/samples/android/scenarios`**](code/samples/android/scenarios) — Android.
+레포지토리 루트에 `.env` 파일을 만들고 아래처럼 API 키를 넣습니다.
 
-Each scenario contains:
+```bash
+GOOGLE_API_KEY=your_google_ai_studio_key_here
+```
 
-- a `README.md` file describing the scenario and instructions for running it.
-- a `run.sh` script to simplify the process of running the scenario locally.
+`.env.example` 파일을 참고하면 됩니다.
 
-This demonstration features various agents and servers, with most source code
-located in [**`code/samples/python/src`**](code/samples/python/src/).
-Scenarios that use an Android app as the shopping assistant have their source
-code in [**`code/samples/android`**](code/samples/android/); Go roles live in
-[**`code/samples/go`**](code/samples/go/).
+실제 `.env` 파일은 GitHub에 올리면 안 됩니다.
 
-For the SDK API reference see
-[**`code/sdk/python/ap2/sdk/README.md`**](code/sdk/python/ap2/sdk/README.md).
+## Windows에서 실행
 
-## Quickstart
+레포지토리 루트에서 실행합니다.
 
-### Prerequisites
+```powershell
+.\code\samples\python\scenarios\a2a\human-present\flights\run.ps1
+```
 
-- Python 3.11 or higher
-- [`uv`](https://docs.astral.sh/uv/getting-started/installation/) package manager
+실행 후 브라우저에서 아래 주소로 접속합니다.
 
-### Setup
+```text
+http://localhost:8000/dev-ui
+```
 
-You can authenticate using either a Google API Key or Vertex AI.
+## macOS/Linux에서 실행
 
-For either method, you can set the required credentials as environment variables in your shell or place them in a `.env` file at the root of your project.
+레포지토리 루트에서 실행합니다.
 
-#### Option 1: Google API Key (Recommended for development)
+```bash
+bash code/samples/python/scenarios/a2a/human-present/flights/run.sh
+```
 
-1. Obtain a Google API key from [Google AI Studio](http://aistudio.google.com/apikey).
-2. Set the `GOOGLE_API_KEY` environment variable.
+실행 후 브라우저에서 아래 주소로 접속합니다.
 
-    - **As an environment variable:**
+```text
+http://localhost:8000/dev-ui
+```
 
-        ```sh
-        export GOOGLE_API_KEY='your_key'
-        ```
+## 주요 파일 구조
 
-    - **In a `.env` file:**
+항공권 데모 관련 파일:
 
-        ```sh
-        GOOGLE_API_KEY='your_key'
-        ```
+- `code/samples/python/scenarios/a2a/human-present/flights/`
+- `code/samples/python/src/roles/flight_shopping_agent/`
+- `code/samples/python/src/roles/flight_merchant_agent/`
 
-#### Option 2: [Vertex AI](https://cloud.google.com/vertex-ai) (Recommended for production)
+AP2 샘플 공통 코드 중 수정된 파일:
 
-1. **Configure your environment to use Vertex AI.**
-    - **As environment variables:**
+- `code/samples/python/src/common/server.py`
+- `code/samples/python/src/roles/credentials_provider_agent/account_manager.py`
 
-        ```sh
-        export GOOGLE_GENAI_USE_VERTEXAI=true
-        export GOOGLE_CLOUD_PROJECT='your-project-id'
-        export GOOGLE_CLOUD_LOCATION='global' # or your preferred region
-        ```
+시나리오 상세 README:
 
-    - **In a `.env` file:**
+```text
+code/samples/python/scenarios/a2a/human-present/flights/README.md
+```
 
-        ```sh
-        GOOGLE_GENAI_USE_VERTEXAI=true
-        GOOGLE_CLOUD_PROJECT='your-project-id'
-        GOOGLE_CLOUD_LOCATION='global'
-        ```
+## 참고 사항
 
-2. **Authenticate your application.**
-    - **Using the [`gcloud` CLI](https://cloud.google.com/sdk/docs/install):**
+이 프로젝트는 데모용입니다. 실제 항공권을 예약하거나 실제 결제를 처리하지 않습니다.
 
-        ```sh
-        gcloud auth application-default login
-        ```
+ADK Web UI 커스터마이징은 실행 스크립트에서 아래 파일을 통해 자동 적용됩니다.
 
-    - **Using a Service Account:**
+```text
+code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py
+```
 
-        ```sh
-        export GOOGLE_APPLICATION_CREDENTIALS='/path/to/your/service-account-key.json'
-        ```
+## 원본 프로젝트
 
-### How to Run a Scenario
+이 데모는 Google AP2 샘플 레포지토리를 기반으로 만들었습니다.
 
-To run a specific scenario, follow the instructions in its `README.md`. It will
-generally follow this pattern:
-
-1. Navigate to the root of the repository.
-
-    ```sh
-    cd AP2
-    ```
-
-1. Run the run script to install dependencies & start the agents. The exact
-   path depends on the scenario — for example, the human-present card
-   payment flow:
-
-    ```sh
-    bash code/samples/python/scenarios/a2a/human-present/cards/run.sh
-    ```
-
-    Other scenarios live alongside it under
-    `code/samples/python/scenarios/`, `code/samples/go/scenarios/`, and
-    `code/samples/android/scenarios/` (see each scenario's `README.md`
-    for the exact invocation).
-
-1. Navigate to the Shopping Agent URL and begin engaging.
-
-### Installing the AP2 Types Package
-
-The protocol's core objects are defined under
-[`code/sdk/python/ap2/`](code/sdk/python/ap2/) — Pydantic models in
-[`models/`](code/sdk/python/ap2/models/) and
-[`sdk/generated/`](code/sdk/python/ap2/sdk/generated/), canonical JSON schemas
-in [`schemas/`](code/sdk/python/ap2/schemas/). A PyPI package will be published
-at a later time. Until then, you can install the package directly using this
-command:
-
-```sh
-uv pip install git+https://github.com/google-agentic-commerce/AP2.git@main
+```text
+https://github.com/google-agentic-commerce/AP2
 ```
