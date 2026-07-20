@@ -15,8 +15,6 @@ while [[ "$#" -gt 0 ]]; do
 done
 
 export PAYMENT_METHOD
-export NO_PROXY="*"
-export no_proxy="*"
 export ADK_FIXED_APP_NAME="flight_shopping_agent"
 
 AGENTS_DIR="code/samples/python/src/roles"
@@ -94,6 +92,8 @@ echo "Clearing temp-db directory..."
 rm -rf "$TEMP_DB_DIR"
 mkdir -p "$TEMP_DB_DIR"
 export AGENT_PROVIDER_PUBLIC_KEY_PATH="$TEMP_DB_DIR/agent_provider_signing_key.pub"
+export NO_PROXY="*"
+export no_proxy="*"
 
 pids=()
 

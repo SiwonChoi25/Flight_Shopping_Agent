@@ -8,9 +8,19 @@ $env:PAYMENT_METHOD = $PaymentMethod
 $AgentsDir = "code/samples/python/src/roles"
 $LogDir = ".logs"
 $TempDbDir = if ($env:TEMP_DB_DIR) { $env:TEMP_DB_DIR } else { Join-Path (Get-Location) ".temp-db" }
-$env:NO_PROXY = "*"
-$env:no_proxy = "*"
 $env:ADK_FIXED_APP_NAME = "flight_shopping_agent"
+
+function Invoke-CheckedCommand {
+  param(
+    [string]$FilePath,
+    [string[]]$Arguments
+  )
+
+  & $FilePath @Arguments
+  if ($LASTEXITCODE -ne 0) {
+    throw "$FilePath $($Arguments -join ' ') failed with exit code $LASTEXITCODE."
+  }
+}
 
 if (-not (Test-Path $AgentsDir)) {
   throw "Directory '$AgentsDir' not found. Run this script from the repository root."
@@ -34,17 +44,17 @@ if (-not $env:GOOGLE_API_KEY -and $useVertex -ne "true") {
 
 Write-Host "Setting up the Python virtual environment..."
 if (-not (Test-Path ".venv")) {
-  uv venv
+  Invoke-CheckedCommand "uv" @("venv")
 }
 
 Write-Host "Installing project in editable mode..."
-uv pip install -e .
+Invoke-CheckedCommand "uv" @("pip", "install", "-e", ".")
 
 Write-Host "Syncing virtual environment with uv sync..."
-uv sync --package ap2-samples
+Invoke-CheckedCommand "uv" @("sync", "--package", "ap2-samples")
 
 Write-Host "Applying ADK UI patch for the flight demo..."
-uv run --no-sync --package ap2-samples python code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py
+Invoke-CheckedCommand "uv" @("run", "--no-sync", "--package", "ap2-samples", "python", "code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py")
 
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 Get-ChildItem $LogDir -File -ErrorAction SilentlyContinue | Remove-Item -Force
@@ -55,6 +65,8 @@ if (Test-Path $TempDbDir) {
 New-Item -ItemType Directory -Force $TempDbDir | Out-Null
 $env:TEMP_DB_DIR = $TempDbDir
 $env:AGENT_PROVIDER_PUBLIC_KEY_PATH = Join-Path $TempDbDir "agent_provider_signing_key.pub"
+$env:NO_PROXY = "*"
+$env:no_proxy = "*"
 
 $uvArgsPrefix = @("run", "--no-sync")
 if (Test-Path ".env") {
