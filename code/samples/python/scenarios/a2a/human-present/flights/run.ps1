@@ -10,6 +10,28 @@ $LogDir = ".logs"
 $TempDbDir = if ($env:TEMP_DB_DIR) { $env:TEMP_DB_DIR } else { Join-Path (Get-Location) ".temp-db" }
 $env:ADK_FIXED_APP_NAME = "flight_shopping_agent"
 
+function Stop-PreviousDemoProcesses {
+  param([string]$PidFile)
+
+  if (-not (Test-Path $PidFile)) {
+    return
+  }
+
+  Write-Host "Stopping previously recorded demo processes..."
+  Get-Content $PidFile | ForEach-Object {
+    $pidText = $_.Trim()
+    if (-not $pidText) {
+      return
+    }
+
+    $process = Get-Process -Id ([int]$pidText) -ErrorAction SilentlyContinue
+    if ($process) {
+      Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+    }
+  }
+  Start-Sleep -Milliseconds 500
+}
+
 function Invoke-CheckedCommand {
   param(
     [string]$FilePath,
@@ -21,6 +43,8 @@ function Invoke-CheckedCommand {
     throw "$FilePath $($CommandArgs -join ' ') failed with exit code $LASTEXITCODE."
   }
 }
+
+Stop-PreviousDemoProcesses "$LogDir/flights-demo.pids"
 
 if (-not (Test-Path $AgentsDir)) {
   throw "Directory '$AgentsDir' not found. Run this script from the repository root."
@@ -57,7 +81,13 @@ Write-Host "Applying ADK UI patch for the flight demo..."
 Invoke-CheckedCommand "uv" @("run", "--no-sync", "--package", "ap2-samples", "python", "code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py")
 
 New-Item -ItemType Directory -Force $LogDir | Out-Null
-Get-ChildItem $LogDir -File -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem $LogDir -File -ErrorAction SilentlyContinue | ForEach-Object {
+  try {
+    Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop
+  } catch {
+    Write-Warning "Could not delete locked log file '$($_.FullName)'. It will be overwritten if possible."
+  }
+}
 
 if (Test-Path $TempDbDir) {
   Remove-Item -Recurse -Force $TempDbDir
