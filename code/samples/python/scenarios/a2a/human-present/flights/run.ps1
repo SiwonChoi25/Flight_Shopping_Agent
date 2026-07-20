@@ -93,16 +93,57 @@ function Start-Ap2Process {
   return $process
 }
 
+function Show-LogTail {
+  param(
+    [string]$Path,
+    [int]$Tail = 80
+  )
+
+  if (Test-Path $Path) {
+    Write-Host ""
+    Write-Host "Last $Tail lines from ${Path}:"
+    Get-Content $Path -Tail $Tail
+  }
+}
+
+function Assert-Ap2ProcessStarted {
+  param(
+    [System.Diagnostics.Process]$Process,
+    [string]$Name,
+    [string]$OutLog,
+    [string]$ErrLog
+  )
+
+  Start-Sleep -Milliseconds 1200
+  $Process.Refresh()
+  if ($Process.HasExited) {
+    Show-LogTail $OutLog
+    Show-LogTail $ErrLog
+    throw "$Name exited immediately with code $($Process.ExitCode). See logs above."
+  }
+}
+
 $processes = @()
-$processes += Start-Ap2Process "Flight Merchant Agent (port 8001)" @("python", "-m", "roles.flight_merchant_agent") "$LogDir/flight_merchant_agent.out.log" "$LogDir/flight_merchant_agent.err.log"
-$processes += Start-Ap2Process "Credentials Provider (port 8002)" @("python", "-m", "roles.credentials_provider_agent") "$LogDir/credentials_provider_agent.out.log" "$LogDir/credentials_provider_agent.err.log"
-$processes += Start-Ap2Process "Card Processor Agent (port 8003)" @("python", "-m", "roles.merchant_payment_processor_agent") "$LogDir/mpp_agent.out.log" "$LogDir/mpp_agent.err.log"
-$processes += Start-Ap2Process "ADK Web UI (port 8000)" @("python", "code/samples/python/scenarios/a2a/human-present/flights/adk_web_windows.py", "web", "--host", "0.0.0.0", $AgentsDir) "$LogDir/adk_web.out.log" "$LogDir/adk_web.err.log"
+$flightMerchant = Start-Ap2Process "Flight Merchant Agent (port 8001)" @("python", "-m", "roles.flight_merchant_agent") "$LogDir/flight_merchant_agent.out.log" "$LogDir/flight_merchant_agent.err.log"
+Assert-Ap2ProcessStarted $flightMerchant "Flight Merchant Agent" "$LogDir/flight_merchant_agent.out.log" "$LogDir/flight_merchant_agent.err.log"
+$processes += $flightMerchant
+
+$credentialsProvider = Start-Ap2Process "Credentials Provider (port 8002)" @("python", "-m", "roles.credentials_provider_agent") "$LogDir/credentials_provider_agent.out.log" "$LogDir/credentials_provider_agent.err.log"
+Assert-Ap2ProcessStarted $credentialsProvider "Credentials Provider" "$LogDir/credentials_provider_agent.out.log" "$LogDir/credentials_provider_agent.err.log"
+$processes += $credentialsProvider
+
+$paymentProcessor = Start-Ap2Process "Card Processor Agent (port 8003)" @("python", "-m", "roles.merchant_payment_processor_agent") "$LogDir/mpp_agent.out.log" "$LogDir/mpp_agent.err.log"
+Assert-Ap2ProcessStarted $paymentProcessor "Card Processor Agent" "$LogDir/mpp_agent.out.log" "$LogDir/mpp_agent.err.log"
+$processes += $paymentProcessor
+
+$adkWeb = Start-Ap2Process "ADK Web UI (port 8000)" @("python", "code/samples/python/scenarios/a2a/human-present/flights/adk_web_windows.py", "web", "--host", "127.0.0.1", $AgentsDir) "$LogDir/adk_web.out.log" "$LogDir/adk_web.err.log"
+Assert-Ap2ProcessStarted $adkWeb "ADK Web UI" "$LogDir/adk_web.out.log" "$LogDir/adk_web.err.log"
+$processes += $adkWeb
 
 $processes | Select-Object Id, ProcessName, StartTime | Format-Table
 $processes.Id | Set-Content "$LogDir/flights-demo.pids"
 
 Write-Host ""
 Write-Host "Flight booking demo is starting."
-Write-Host "Open http://localhost:8000/dev-ui."
+Write-Host "Open http://127.0.0.1:8000/dev-ui."
 Write-Host "Logs are in $LogDir. PIDs are in $LogDir/flights-demo.pids."
