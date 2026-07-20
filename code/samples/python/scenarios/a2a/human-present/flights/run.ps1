@@ -13,12 +13,12 @@ $env:ADK_FIXED_APP_NAME = "flight_shopping_agent"
 function Invoke-CheckedCommand {
   param(
     [string]$FilePath,
-    [string[]]$Arguments
+    [string[]]$CommandArgs
   )
 
-  & $FilePath @Arguments
+  & $FilePath @CommandArgs
   if ($LASTEXITCODE -ne 0) {
-    throw "$FilePath $($Arguments -join ' ') failed with exit code $LASTEXITCODE."
+    throw "$FilePath $($CommandArgs -join ' ') failed with exit code $LASTEXITCODE."
   }
 }
 
@@ -77,7 +77,7 @@ $uvArgsPrefix += @("--package", "ap2-samples")
 function Start-Ap2Process {
   param(
     [string]$Name,
-    [string[]]$Args,
+    [string[]]$CommandArgs,
     [string]$OutLog,
     [string]$ErrLog
   )
@@ -85,7 +85,7 @@ function Start-Ap2Process {
   Write-Host "-> Starting $Name"
   $process = Start-Process `
     -FilePath "uv" `
-    -ArgumentList ($uvArgsPrefix + $Args) `
+    -ArgumentList ($uvArgsPrefix + $CommandArgs) `
     -RedirectStandardOutput $OutLog `
     -RedirectStandardError $ErrLog `
     -PassThru `
