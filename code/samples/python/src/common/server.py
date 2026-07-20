@@ -22,8 +22,6 @@ AgentCard and AgentExecutor to launch a Uvicorn server.
 import json
 import logging
 import os
-import sys
-import asyncio
 
 import uvicorn
 
@@ -48,9 +46,6 @@ from .base_server_executor import BaseServerExecutor
 
 # Constant for the A2A extensions header
 A2A_EXTENSIONS_HEADER = "X-A2A-Extensions"
-_WINDOWS_SERVER_LOOP = (
-    asyncio.SelectorEventLoop() if sys.platform == "win32" else None
-)
 
 
 def load_local_agent_card(file_path: str) -> AgentCard:
@@ -93,19 +88,13 @@ def run_agent_blocking(
 
   # Start the server.
   logger.info("%s listening on http://localhost:%d", agent_card.name, port)
-  loop_factory = "auto"
-  if sys.platform == "win32":
-    def _selector_loop_factory() -> asyncio.AbstractEventLoop:
-      return _WINDOWS_SERVER_LOOP
-
-    loop_factory = _selector_loop_factory
   uvicorn.run(
       app,
       host="127.0.0.1",
       port=port,
       log_level="info",
       timeout_keep_alive=120,
-      loop=loop_factory,
+      loop="asyncio",
   )
 
 

@@ -1,5 +1,6 @@
 param(
-  [string]$PaymentMethod = "CARD"
+  [string]$PaymentMethod = "CARD",
+  [string]$PythonVersion = "3.13"
 )
 
 $ErrorActionPreference = "Stop"
@@ -13,23 +14,30 @@ $env:ADK_FIXED_APP_NAME = "flight_shopping_agent"
 function Stop-PreviousDemoProcesses {
   param([string]$PidFile)
 
-  if (-not (Test-Path $PidFile)) {
-    return
-  }
+  if (Test-Path $PidFile) {
+    Write-Host "Stopping previously recorded demo processes..."
+    Get-Content $PidFile | ForEach-Object {
+      $pidText = $_.Trim()
+      if (-not $pidText) {
+        return
+      }
 
-  Write-Host "Stopping previously recorded demo processes..."
-  Get-Content $PidFile | ForEach-Object {
-    $pidText = $_.Trim()
-    if (-not $pidText) {
-      return
-    }
-
-    $process = Get-Process -Id ([int]$pidText) -ErrorAction SilentlyContinue
-    if ($process) {
-      Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+      $process = Get-Process -Id ([int]$pidText) -ErrorAction SilentlyContinue
+      if ($process) {
+        taskkill /PID $pidText /T /F | Out-Null
+      }
     }
   }
-  Start-Sleep -Milliseconds 500
+
+  foreach ($port in @(8000, 8001, 8002, 8003)) {
+    Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue | ForEach-Object {
+      $owningPid = $_.OwningProcess
+      if ($owningPid -and $owningPid -ne $PID) {
+        Stop-Process -Id $owningPid -Force -ErrorAction SilentlyContinue
+      }
+    }
+  }
+  Start-Sleep -Milliseconds 1000
 }
 
 function Invoke-CheckedCommand {
@@ -67,8 +75,17 @@ if (-not $env:GOOGLE_API_KEY -and $useVertex -ne "true") {
 }
 
 Write-Host "Setting up the Python virtual environment..."
+$venvPath = Join-Path (Get-Location) ".venv"
+if (Test-Path "$venvPath\Scripts\python.exe") {
+  $versionOutput = & "$venvPath\Scripts\python.exe" -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+  if ([version]$versionOutput -ge [version]"3.14") {
+    Write-Host "Existing .venv uses Python $versionOutput. Recreating with Python $PythonVersion for Windows compatibility."
+    Remove-Item -LiteralPath $venvPath -Recurse -Force
+  }
+}
+
 if (-not (Test-Path ".venv")) {
-  Invoke-CheckedCommand "uv" @("venv")
+  Invoke-CheckedCommand "uv" @("venv", "--python", $PythonVersion)
 }
 
 Write-Host "Installing project in editable mode..."
@@ -82,10 +99,11 @@ Invoke-CheckedCommand "uv" @("run", "--no-sync", "--package", "ap2-samples", "py
 
 New-Item -ItemType Directory -Force $LogDir | Out-Null
 Get-ChildItem $LogDir -File -ErrorAction SilentlyContinue | ForEach-Object {
+  $logPath = $_.FullName
   try {
-    Remove-Item -LiteralPath $_.FullName -Force -ErrorAction Stop
+    Remove-Item -LiteralPath $logPath -Force -ErrorAction Stop
   } catch {
-    Write-Warning "Could not delete locked log file '$($_.FullName)'. It will be overwritten if possible."
+    Write-Warning "Could not delete locked log file '$logPath'. It will be overwritten if possible."
   }
 }
 
