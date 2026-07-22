@@ -40,6 +40,7 @@ When the payment processor asks for the mock OTP, enter:
 ## Prerequisites
 
 - Python 3.11 or higher
+- Python 3.12 is recommended on Windows
 - [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
 - A Google API key from [Google AI Studio](https://aistudio.google.com/apikey)
 
@@ -57,17 +58,62 @@ Do not commit your real `.env` file.
 
 ## Run on Windows
 
-From the repository root:
+Run the script from the repository root. The script uses repository-relative
+paths, so it will fail if you run it from another directory.
 
 ```powershell
-.\code\samples\python\scenarios\a2a\human-present\flights\run.ps1
+cd $env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent
+powershell -ExecutionPolicy Bypass -File .\code\samples\python\scenarios\a2a\human-present\flights\run.ps1 -PythonVersion 3.12
 ```
 
 Then open:
 
 ```text
-http://localhost:8000/dev-ui
+http://127.0.0.1:8000/dev-ui
 ```
+
+You can also run the script directly once PowerShell is already in the
+repository root:
+
+```powershell
+.\code\samples\python\scenarios\a2a\human-present\flights\run.ps1
+```
+
+## Windows Troubleshooting
+
+### `Directory 'code/samples/python/src/roles' not found`
+
+You are not running the script from the repository root. Move to the project
+directory and run the command again:
+
+```powershell
+cd $env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent
+```
+
+### `WinError 10014` or only some ports are listening
+
+On some Windows environments, Python/uvicorn can fail while opening local
+sockets because of the default listen backlog. When this happens, one or more
+of the demo processes on ports `8000` to `8003` exits immediately.
+
+The Windows `run.ps1` script automatically copies a compatibility patch into
+`.venv\Lib\site-packages\sitecustomize.py` to cap `socket.listen()` backlog to
+`1`.
+
+Patch source:
+
+```text
+code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
+```
+
+After startup, all four ports should be in the `Listen` state:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
+```
+
+If you delete and recreate `.venv`, the patch inside `.venv` is removed, but it
+will be applied again the next time you run `run.ps1`.
 
 ## Run on macOS or Linux
 
@@ -80,7 +126,7 @@ bash code/samples/python/scenarios/a2a/human-present/flights/run.sh
 Then open:
 
 ```text
-http://localhost:8000/dev-ui
+http://127.0.0.1:8000/dev-ui
 ```
 
 ## Project Structure

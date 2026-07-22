@@ -88,6 +88,16 @@ if (-not (Test-Path ".venv")) {
   Invoke-CheckedCommand "uv" @("venv", "--python", $PythonVersion)
 }
 
+Write-Host "Applying Windows socket compatibility patch..."
+$sitePackagesPath = Join-Path $venvPath "Lib\site-packages"
+$socketPatchSource = "code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py"
+$socketPatchDestination = Join-Path $sitePackagesPath "sitecustomize.py"
+if (-not (Test-Path $socketPatchSource)) {
+  throw "Windows socket compatibility patch '$socketPatchSource' not found."
+}
+New-Item -ItemType Directory -Force $sitePackagesPath | Out-Null
+Copy-Item -LiteralPath $socketPatchSource -Destination $socketPatchDestination -Force
+
 Write-Host "Installing project in editable mode..."
 Invoke-CheckedCommand "uv" @("pip", "install", "-e", ".")
 
