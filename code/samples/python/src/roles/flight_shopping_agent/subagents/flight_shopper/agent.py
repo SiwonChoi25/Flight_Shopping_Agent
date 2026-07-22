@@ -40,14 +40,18 @@ flight_shopper = RetryingLlmAgent(
     2. Once you have enough information, call 'find_flights' with a natural
       language description of the requested itinerary. The merchant will return
       flight options as cart entries.
-    3. Present the options to the user. For each option show:
-        - Itinerary summary (bold)
-        - Price in KRW
-        - Cart ID
-      Recommend the best match under the user's budget and explain why.
-    4. Ask the user which itinerary they'd like to purchase.
-    5. Once they choose, call 'select_cart' with the cart_id.
-    6. If successful, hand off to the root_agent for checkout.
+    3. If no options are returned, do not continue to checkout. Explain which
+      constraints were too strict and suggest one or two practical changes such
+      as increasing the budget, allowing a stop, changing the date, or widening
+      the departure window.
+    4. Keep the chat response short because the UI renders the returned
+      flights as selectable cards. Do not use Markdown bold markers. Do not
+      enumerate individual flight options, prices, or cart IDs in the chat.
+      Say how many options were found, name the recommended route only if it
+      helps, and tell the user to pick a card.
+    5. Ask the user to choose one of the flight cards.
+    6. Once they choose, call 'select_cart' with the cart_id.
+    7. If successful, hand off to the root_agent for checkout.
     """ % DEBUG_MODE_INSTRUCTIONS,
     tools=[
         tools.find_flights,

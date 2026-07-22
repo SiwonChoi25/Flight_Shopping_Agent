@@ -16,6 +16,7 @@ Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공�
 - `credentials_provider_agent`: mock 결제 카드 정보를 제공하는 에이전트
 - `merchant_payment_processor_agent`: mock OTP 카드 결제를 처리하는 에이전트
 - Flight Shopping Agent에 맞게 커스터마이즈된 ADK Web UI
+- 가격, 시간대, 직항 여부, 추천 점수를 비교하는 항공편 비교 패널
 - 완료된 예약/결제 결과를 모아서 볼 수 있는 `Final Payment Receipt` 메뉴
 
 ## 주요 시나리오
@@ -36,6 +37,12 @@ Verbose 모드로 진행해줘. 10월 22일~25일 하와이 여행 항공 비행
 
 ```text
 123
+```
+
+조건이 너무 엄격하면 항공편이 없다는 결과도 확인할 수 있습니다.
+
+```text
+Verbose 모드로 진행해줘. 도쿄 직항 왕복 항공편을 10만원 이하로 찾아줘.
 ```
 
 ## 실행 준비
@@ -150,6 +157,12 @@ ADK Web UI 커스터마이즈는 실행 스크립트에서 아래 파일을 통�
 
 ```text
 code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py
+```
+
+항공편 mock 데이터와 조건 필터링은 아래 파일에 있습니다.
+
+```text
+code/samples/python/src/roles/flight_merchant_agent/sub_agents/catalog_agent.py
 ```
 
 ## 원본 프로젝트

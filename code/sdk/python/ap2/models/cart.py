@@ -5,6 +5,8 @@ It contains display information for the user to browse and select from.
 The checkout JWT is created only after the user selects a cart.
 """
 
+from typing import Any
+
 from pydantic import BaseModel, Field
 
 
@@ -18,3 +20,7 @@ class Cart(BaseModel):
     item_label: str = Field(..., description='Human-readable product name.')
     amount: float = Field(..., description='Price in major currency units.')
     currency: str = Field(default='USD', description='ISO 4217 currency code.')
+    details: dict[str, Any] = Field(
+        default_factory=dict,
+        description='Optional structured offer metadata for demos and UIs.',
+    )

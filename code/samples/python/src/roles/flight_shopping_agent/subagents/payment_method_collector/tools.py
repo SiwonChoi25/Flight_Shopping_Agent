@@ -71,7 +71,12 @@ async def get_payment_methods(
   task = await credentials_provider_client.send_a2a_message(
       message_builder.build()
   )
-  payment_methods = artifact_utils.get_first_data_part(task.artifacts)
+  payment_method_data = artifact_utils.get_first_data_part(task.artifacts)
+  if isinstance(payment_method_data, dict):
+    payment_methods = payment_method_data.get("payment_method_aliases", [])
+  else:
+    payment_methods = payment_method_data
+  tool_context.state["available_payment_methods"] = payment_methods
   return payment_methods
 
 

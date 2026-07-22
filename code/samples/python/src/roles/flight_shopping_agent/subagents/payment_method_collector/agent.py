@@ -44,9 +44,12 @@ payment_method_collector = RetryingLlmAgent(
     When asked to complete a task, follow these instructions:
     1. Call the `get_payment_methods` tool to get eligible
        payment_method_aliases. Use bugsbunny@gmail.com as the user_email.
-       Present the payment_method_aliases to the user in a numbered list.
+       Keep the chat response short because the UI renders the returned
+       payment methods as selectable cards. Do not present a numbered list.
+       Tell the user to select one of the payment method cards.
     2. Ask the user to choose which of their forms of payment they would
-       like to use for the payment. Remember that payment_method_alias.
+       like to use for the payment by clicking a card. Remember that
+       payment_method_alias.
     3. Call the `get_payment_credential_token` tool to get the payment
        credential token with the user_email and payment_method_alias.
     4. Transfer back to the root_agent with the payment_method_alias.

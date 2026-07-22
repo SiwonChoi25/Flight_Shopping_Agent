@@ -15,6 +15,8 @@ final payment receipt.
 - A credentials provider agent with mock payment cards.
 - A merchant payment processor agent with mock OTP confirmation.
 - A customized ADK web UI for the Flight Shopping Agent.
+- A flight comparison panel with price, timing, direct-flight status, and
+  recommendation scores.
 - A `Final Payment Receipt` menu that collects completed booking results.
 
 ## Main Scenario
@@ -35,6 +37,12 @@ When the payment processor asks for the mock OTP, enter:
 
 ```text
 123
+```
+
+You can also try a no-match case by making the constraints too strict:
+
+```text
+Please run in verbose mode. Find a direct round-trip Tokyo flight under KRW 100,000.
 ```
 
 ## Prerequisites
@@ -157,6 +165,12 @@ The customized ADK UI is applied automatically by the run scripts through:
 
 ```text
 code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py
+```
+
+Mock flight data and deterministic constraint filtering live in:
+
+```text
+code/samples/python/src/roles/flight_merchant_agent/sub_agents/catalog_agent.py
 ```
 
 ## Original Project

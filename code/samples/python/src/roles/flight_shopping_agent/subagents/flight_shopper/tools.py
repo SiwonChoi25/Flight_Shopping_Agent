@@ -62,6 +62,12 @@ async def find_flights(
   tool_context.state["available_carts"] = [
       c.model_dump(mode="json") for c in carts
   ]
+  tool_context.state["flight_search_summary"] = _find_data_part(
+      task.artifacts, "flight_search_summary"
+  ) or {
+      "catalog_search": catalog_search,
+      "result_count": len(carts),
+  }
   return carts
 
 
@@ -79,3 +85,13 @@ def _collect_risk_data(tool_context: ToolContext) -> str:
   risk_data = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...fake_risk_data"
   tool_context.state["risk_data"] = risk_data
   return risk_data
+
+
+def _find_data_part(artifacts, key: str):
+  for artifact in artifacts or []:
+    for part in getattr(artifact, "parts", []) or []:
+      root = getattr(part, "root", None)
+      data = getattr(root, "data", None)
+      if isinstance(data, dict) and key in data:
+        return data[key]
+  return None
