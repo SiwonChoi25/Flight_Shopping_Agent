@@ -2,9 +2,12 @@
 
 [English README](README.en.md)
 
-Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 예약 데모입니다.
+Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 예약
+데모입니다.
 
-사용자가 항공권 예약 요청을 보내면 `flight_shopping_agent`가 조건에 맞는 왕복 항공편을 찾고, 결제 수단을 선택하게 한 뒤, AP2 checkout/payment mandate를 생성하고, mock OTP 결제를 완료해 최종 결제 영수증까지 보여줍니다.
+사용자가 항공권 예약 요청을 보내면 `flight_shopping_agent`가 조건에 맞는 왕복
+항공편을 찾고, 결제 수단을 선택하게 한 뒤, AP2 checkout/payment mandate를
+생성하고, mock OTP 결제를 완료해 최종 결제 영수증까지 보여줍니다.
 
 ## 데모 구성
 
@@ -42,7 +45,8 @@ Verbose 모드로 진행해줘. 10월 22일~25일 하와이 여행 항공 비행
 - Python 3.11 이상
 - Windows에서는 Python 3.12 권장
 - [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
-- [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 Google API Key
+- [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 Google API
+  Key
 
 저장소 루트에 `.env` 파일을 만들고 아래처럼 API 키를 넣습니다.
 
@@ -59,7 +63,6 @@ GOOGLE_API_KEY=your_google_ai_studio_key_here
 반드시 저장소 루트에서 실행해야 합니다.
 
 ```powershell
-cd $env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent
 powershell -ExecutionPolicy Bypass -File .\code\samples\python\scenarios\a2a\human-present\flights\run.ps1 -PythonVersion 3.12
 ```
 
@@ -81,17 +84,14 @@ http://127.0.0.1:8000/dev-ui
 
 스크립트를 저장소 루트가 아닌 다른 위치에서 실행한 경우입니다.
 
-아래 폴더로 이동한 뒤 다시 실행합니다.
-
-```powershell
-cd $env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent
-```
-
 ### `WinError 10014` 또는 일부 포트만 실행되는 경우
 
-Windows 환경에서 Python/uvicorn의 로컬 소켓 listen backlog 값 때문에 `8000`~`8003` 중 일부 프로세스가 바로 종료될 수 있습니다.
+Windows 환경에서 Python/uvicorn의 로컬 소켓 listen backlog 값 때문에
+`8000`~`8003` 중 일부 프로세스가 바로 종료될 수 있습니다.
 
-이 프로젝트의 `run.ps1`은 Windows용 우회 패치 파일을 `.venv\Lib\site-packages\sitecustomize.py`로 자동 복사해 `socket.listen()` backlog를 `1`로 제한합니다.
+이 프로젝트의 `run.ps1`은 Windows용 우회 패치 파일을
+`.venv\Lib\site-packages\sitecustomize.py`로 자동 복사해 `socket.listen()`
+backlog를 `1`로 제한합니다.
 
 패치 원본 파일:
 
@@ -105,7 +105,8 @@ code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
 Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
 ```
 
-가상환경을 삭제하고 새로 만들면 `.venv` 안의 패치도 사라지지만, `run.ps1`을 다시 실행하면 자동으로 다시 적용됩니다.
+가상환경을 삭제하고 새로 만들면 `.venv` 안의 패치도 사라지지만, `run.ps1`을 다시
+실행하면 자동으로 다시 적용됩니다.
 
 ## macOS/Linux에서 실행
 
@@ -142,7 +143,8 @@ code/samples/python/scenarios/a2a/human-present/flights/README.md
 
 ## 참고 사항
 
-이 프로젝트는 데모입니다. 실제 항공권을 예약하거나 실제 결제를 처리하지 않습니다.
+이 프로젝트는 데모입니다. 실제 항공권을 예약하거나 실제 결제를 처리하지
+않습니다.
 
 ADK Web UI 커스터마이즈는 실행 스크립트에서 아래 파일을 통해 자동 적용됩니다.
 

@@ -144,37 +144,13 @@ See more in the sample [Flows](ap2/flows.md).
 
 <div class="grid cards" markdown>
 
-- **Human Not Present Cards**
+- **Flight Shopping Agent**
 
     ---
 
-    A sample demonstrating an autonomous transaction where the agent acts without human presence, using traditional card payments.
+    A human-present flight booking demo using AP2 checkout and payment mandates with a mock OTP card payment.
 
-    [:octicons-arrow-right-24: Go to sample](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-not-present/cards/)
-
-- **Human Not Present x402**
-
-    ---
-
-    A sample demonstrating an autonomous transaction where the agent acts without human presence, using the x402 protocol for payments.
-
-    [:octicons-arrow-right-24: Go to sample](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-not-present/x402/)
-
-- **Digital Payment Credentials Android**
-
-    ---
-
-    A sample demonstrating the use of digital payment credentials on an Android device.
-
-    [:octicons-arrow-right-24: Go to sample](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/android/scenarios/digital-payment-credentials/)
-
-- **Human Present Cards**
-
-    ---
-
-    A sample demonstrating a human-present transaction using traditional card payments.
-
-    [:octicons-arrow-right-24: Go to sample](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-present/cards/)
+    [:octicons-arrow-right-24: Go to sample](https://github.com/google-agentic-commerce/AP2/tree/main/code/samples/python/scenarios/a2a/human-present/flights/)
 
 </div>
 

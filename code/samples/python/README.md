@@ -1,67 +1,54 @@
-# Python Samples for the Agent Payments Protocol (AP2)
+# Python Flight Sample for the Agent Payments Protocol (AP2)
 
-Python reference implementations of the AP2 roles (merchant, credentials
-provider, payment processor, shopping agent) and end-to-end scenarios that
-tie them together.
+This directory contains the Python roles and scenario used by the Flight
+Shopping Agent demo.
 
 All paths below are relative to the repository root.
 
 ## Layout
 
-- [`scenarios/`](./scenarios) — runnable end-to-end flows. Each scenario has a
-  `run.sh` (or `run_*.sh`) that brings up every agent/server it needs.
-- [`src/roles/`](./src/roles) — the individual role implementations used by
-  those scenarios.
-- [`src/common/`](./src/common) — shared utilities (A2A client, message
-  builders, server bootstrap, etc.).
+- [`scenarios/a2a/human-present/flights/`](./scenarios/a2a/human-present/flights)
+  - runnable flight booking demo.
+- [`src/roles/`](./src/roles) - role implementations used by the demo.
+- [`src/common/`](./src/common) - shared utilities such as A2A clients, message
+  builders, and server bootstrap code.
 
-For samples in other languages, see [`../go/`](../go) and
-[`../android/`](../android). Test certificates used across the samples live
-in [`../certs/`](../certs).
+The role source tree still contains some shared AP2 sample roles because the
+flight demo reuses the same credentials provider, payment processor, and common
+AP2 support code.
 
 ## Prerequisites
 
 - Python 3.11+
+- Python 3.12 is recommended on Windows
 - [`uv`](https://docs.astral.sh/uv/)
 - A Google API key from [Google AI Studio](https://aistudio.google.com/apikey),
-  or Vertex AI ADC (`GOOGLE_GENAI_USE_VERTEXAI=true`).
+  or Vertex AI ADC (`GOOGLE_GENAI_USE_VERTEXAI=true`)
 
 ## Configuration
 
 Create a `.env` file at the repository root with at least your API key:
 
-```
+```text
 GOOGLE_API_KEY=<your_api_key>
 ```
 
-Some scenarios (e.g. `shopping_agent_v2`) read additional variables from a
-local `.env` inside their role directory — see the scenario's own README
-when applicable. For example:
+## Running the Flight Scenario
 
+From the repository root on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\code\samples\python\scenarios\a2a\human-present\flights\run.ps1 -PythonVersion 3.12
 ```
-GOOGLE_API_KEY=<your_api_key>
-AGENT_MODEL=gemini-3.1-flash-lite-preview
-```
 
-## Running a scenario
-
-Pick a scenario and run its script from the repository root. Each script
-creates/updates the `uv` virtual environment and starts every agent it
-needs.
-
-Human-present (interactive, browser-based shopping agent):
+From the repository root on macOS or Linux:
 
 ```bash
-./code/samples/python/scenarios/a2a/human-present/cards/run.sh
-./code/samples/python/scenarios/a2a/human-present/cards/run.sh --payment-method x402
+bash code/samples/python/scenarios/a2a/human-present/flights/run.sh
 ```
 
-Human-not-present (automated / recurring flows):
+Then open:
 
-```bash
-./code/samples/python/scenarios/a2a/human-not-present/cards/run.sh
-./code/samples/python/scenarios/a2a/human-not-present/x402/run.sh
+```text
+http://127.0.0.1:8000/dev-ui
 ```
-
-See the README inside each scenario directory for a walkthrough of the
-flow and the expected interactions.

@@ -1,38 +1,32 @@
 # Code
 
-All source code for AP2 lives here, split by artifact.
+All source code used by this Flight Shopping Agent demo lives here.
 
-## `sdk/` — the AP2 SDK
+## `sdk/` - AP2 SDK
 
-The primary artifact of this repository. The Python implementation is at
-[`sdk/python/ap2/`](sdk/python/ap2/) and is the package exposed by the root
-[`pyproject.toml`](../pyproject.toml) (installed as `import ap2`).
+The Python AP2 SDK is at [`sdk/python/ap2/`](sdk/python/ap2/) and is exposed by
+the root [`pyproject.toml`](../pyproject.toml) as `import ap2`.
 
 It contains:
 
-- `sdk/python/ap2/models/` — Pydantic models for carts, mandates, receipts,
-  and payment requests.
-- `sdk/python/ap2/schemas/` — canonical JSON Schemas and the generator used
-  to emit the Python models in `sdk/python/ap2/sdk/generated/`.
-- `sdk/python/ap2/sdk/` — the runtime SDK: mandate wrappers, chain
-  verification, SD-JWT helpers, constraints, disclosure metadata.
-- `sdk/python/ap2/tests/` — unit tests for the SDK.
+- `sdk/python/ap2/models/` - Pydantic models for carts, mandates, receipts, and
+  payment requests.
+- `sdk/python/ap2/schemas/` - canonical JSON Schemas and the generator used to
+  emit Python models in `sdk/python/ap2/sdk/generated/`.
+- `sdk/python/ap2/sdk/` - runtime SDK utilities for mandates, chain
+  verification, SD-JWT helpers, constraints, and disclosure metadata.
+- `sdk/python/ap2/tests/` - unit tests for the SDK.
 
-Future language SDKs (Go, JS, …) would live as siblings under `sdk/`.
+## `samples/` - Flight Demo Implementation
 
-## `samples/` — reference implementations
+Only the Python flight booking demo is kept in this repository:
 
-End-to-end scenarios that demonstrate the protocol:
+- [`samples/python/`](samples/python/) - Python roles and the flight scenario.
+- [`samples/certs/`](samples/certs/) - test CA and leaf certificates used by the
+  samples for SD-JWT trust verification.
 
-- [`samples/python/`](samples/python/) — Python roles (merchant, credentials
-  provider, shopping agent, payment processor) and scenarios.
-- [`samples/go/`](samples/go/) — Go reference servers and scenarios.
-- [`samples/android/`](samples/android/) — Android shopping assistant and the
-  digital payment credentials scenario.
-- [`samples/certs/`](samples/certs/) — test CA and leaf certificates used by
-  the samples for SD-JWT trust verification.
+The active runnable scenario is:
 
-## `web-client/` — demo UI
-
-A Vite + React + TypeScript app that exercises the A2A protocol against the
-sample agents.
+```text
+samples/python/scenarios/a2a/human-present/flights/
+```
