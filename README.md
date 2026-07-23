@@ -2,50 +2,79 @@
 
 [English README](README.en.md)
 
-Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 예약
-데모입니다.
+Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 검색 및
+결제 데모 프로젝트입니다.
 
-사용자가 항공권 예약 요청을 보내면 `flight_shopping_agent`가 조건에 맞는 왕복
-항공편을 찾고, 결제 수단을 선택하게 한 뒤, AP2 checkout/payment mandate를
-생성하고, mock OTP 결제를 완료해 최종 결제 영수증까지 보여줍니다.
+사용자는 채팅으로 항공권 조건을 요청하고, 에이전트는 조건에 맞는 mock 항공편을
+찾아 카드 UI로 제안합니다. 사용자는 원하는 항공편과 결제 카드를 클릭해서 선택할
+수 있으며, 데모는 AP2 checkout mandate와 payment mandate 생성, mock OTP 결제,
+최종 결제 영수증 확인까지의 흐름을 보여줍니다.
 
-## 데모 구성
+## 목차
 
-- `flight_shopping_agent`: 사용자가 대화하는 항공권 쇼핑 에이전트
-- `flight_merchant_agent`: mock 항공권 데이터를 제공하는 항공권 판매 에이전트
-- `credentials_provider_agent`: mock 결제 카드 정보를 제공하는 에이전트
-- `merchant_payment_processor_agent`: mock OTP 카드 결제를 처리하는 에이전트
-- Flight Shopping Agent에 맞게 커스터마이즈된 ADK Web UI
-- 가격, 시간대, 직항 여부, 추천 점수를 비교하는 항공편 비교 패널
-- 완료된 예약/결제 결과를 모아서 볼 수 있는 `Final Payment Receipt` 메뉴
+- [데모 프로젝트 설명](#데모-프로젝트-설명)
+- [Google AP2 간단 설명](#google-ap2-간단-설명)
+- [실행 방법](#실행-방법)
+- [실행 흐름](#실행-흐름)
+- [사이트 실행 사진](#사이트-실행-사진)
+- [데모 영상](#데모-영상)
+- [프로젝트 구조](#프로젝트-구조)
+- [문제 해결](#문제-해결)
 
-## 주요 시나리오
+## 데모 프로젝트 설명
 
-도쿄 항공권 예약 예시:
+이 프로젝트는 AI 에이전트가 사용자의 항공권 구매 요청을 처리하는 과정을 보여주는
+데모입니다. 실제 항공권 예약이나 실제 결제는 발생하지 않으며, 모든 항공편과 결제
+정보는 mock 데이터로 동작합니다.
+
+주요 기능:
+
+- 사용자의 자연어 항공권 검색 요청 처리
+- 도쿄, 하와이 등 여행지별 mock 항공편 검색
+- 예산, 출발일, 귀국일, 직항 여부, 출발 시간대 조건 필터링
+- 조건에 맞는 항공편이 없을 때의 no-match 응답
+- 검색된 항공편 3개를 채팅창 안의 카드 UI로 표시
+- 사용자가 항공편 카드를 클릭해 선택
+- 결제 카드 후보를 채팅창 안의 카드 UI로 표시
+- 사용자가 결제 카드를 클릭해 선택
+- AP2 checkout/payment mandate 생성 흐름 시연
+- mock OTP `123`을 통한 결제 완료
+- 최종 결제 영수증 확인
+
+## Google AP2 간단 설명
+
+Google Agent Payments Protocol(AP2)은 AI 에이전트가 사용자를 대신해 상품을 찾고
+결제를 진행할 때, 사용자 동의와 결제 의도를 명확하게 남기기 위한 프로토콜입니다.
+
+이 데모에서는 AP2의 핵심 흐름을 항공권 예약 시나리오로 보여줍니다.
+
+- 사용자가 항공권 조건을 에이전트에게 전달합니다.
+- 에이전트가 조건에 맞는 항공편을 찾습니다.
+- 사용자가 구매할 항공편을 선택합니다.
+- 사용자가 사용할 결제 수단을 선택합니다.
+- checkout mandate와 payment mandate가 생성됩니다.
+- mock 결제 프로세서가 OTP 확인 후 결제를 완료합니다.
+
+이 프로젝트는 Google AP2 샘플 저장소를 기반으로 하되, 항공편 비교 UI, 한국어
+표시, 여행지별 mock 데이터, 결제 카드 선택 UI 등을 추가해 데모용으로 확장한
+버전입니다.
+
+원본 프로젝트:
 
 ```text
-Verbose 모드로 진행해줘. 내가 9월 4일~6일 도쿄로 여행을 가는데, 인천공항에서 출발하고, 4일 오전 출발, 6일 오후 귀국편 직항 왕복 항공편을 예약해줘. 예산은 40만원 이하로 직항편을 예약해줘.
+https://github.com/google-agentic-commerce/AP2
 ```
 
-하와이 항공권 예약 예시:
+## 실행 방법
 
-```text
-Verbose 모드로 진행해줘. 10월 22일~25일 하와이 여행 항공 비행기표를 예약해줘. 이코노미 직항편으로 예산은 200만원 이하야. 22일 오후 비행기, 25일 오후 비행기로 구해줘.
+### 1. 저장소 클론
+
+```powershell
+git clone https://github.com/SiwonChoi25/Flight_Shopping_Agent.git
+cd Flight_Shopping_Agent
 ```
 
-결제 과정에서 mock OTP를 물어보면 아래 값을 입력합니다.
-
-```text
-123
-```
-
-조건이 너무 엄격하면 항공편이 없다는 결과도 확인할 수 있습니다.
-
-```text
-Verbose 모드로 진행해줘. 도쿄 직항 왕복 항공편을 10만원 이하로 찾아줘.
-```
-
-## 실행 준비
+### 2. 실행 준비
 
 필요한 것:
 
@@ -55,7 +84,9 @@ Verbose 모드로 진행해줘. 도쿄 직항 왕복 항공편을 10만원 이�
 - [Google AI Studio](https://aistudio.google.com/apikey)에서 발급한 Google API
   Key
 
-저장소 루트에 `.env` 파일을 만들고 아래처럼 API 키를 넣습니다.
+### 3. `.env` 파일 생성
+
+저장소 루트에 `.env` 파일을 만들고 아래 값을 넣습니다.
 
 ```bash
 GOOGLE_API_KEY=your_google_ai_studio_key_here
@@ -63,9 +94,9 @@ GOOGLE_API_KEY=your_google_ai_studio_key_here
 
 `.env.example` 파일을 참고해도 됩니다.
 
-실제 `.env` 파일은 GitHub에 올리면 안 됩니다.
+주의: 실제 `.env` 파일은 GitHub에 올리지 마세요.
 
-## Windows에서 실행
+### 4. Windows에서 실행
 
 반드시 저장소 루트에서 실행해야 합니다.
 
@@ -79,43 +110,13 @@ powershell -ExecutionPolicy Bypass -File .\code\samples\python\scenarios\a2a\hum
 http://127.0.0.1:8000/dev-ui
 ```
 
-아래처럼 실행해도 되지만, 현재 PowerShell 위치가 저장소 루트여야 합니다.
+PowerShell 위치가 이미 저장소 루트라면 아래처럼 실행할 수도 있습니다.
 
 ```powershell
 .\code\samples\python\scenarios\a2a\human-present\flights\run.ps1
 ```
 
-## Windows 문제 해결
-
-### `Directory 'code/samples/python/src/roles' not found`
-
-스크립트를 저장소 루트가 아닌 다른 위치에서 실행한 경우입니다.
-
-### `WinError 10014` 또는 일부 포트만 실행되는 경우
-
-Windows 환경에서 Python/uvicorn의 로컬 소켓 listen backlog 값 때문에
-`8000`~`8003` 중 일부 프로세스가 바로 종료될 수 있습니다.
-
-이 프로젝트의 `run.ps1`은 Windows용 우회 패치 파일을
-`.venv\Lib\site-packages\sitecustomize.py`로 자동 복사해 `socket.listen()`
-backlog를 `1`로 제한합니다.
-
-패치 원본 파일:
-
-```text
-code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
-```
-
-패치 후 정상 실행 상태는 아래 네 포트가 모두 `Listen`으로 보여야 합니다.
-
-```powershell
-Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
-```
-
-가상환경을 삭제하고 새로 만들면 `.venv` 안의 패치도 사라지지만, `run.ps1`을 다시
-실행하면 자동으로 다시 적용됩니다.
-
-## macOS/Linux에서 실행
+### 5. macOS/Linux에서 실행
 
 저장소 루트에서 실행합니다.
 
@@ -129,46 +130,188 @@ bash code/samples/python/scenarios/a2a/human-present/flights/run.sh
 http://127.0.0.1:8000/dev-ui
 ```
 
-## 주요 파일 구조
+## 실행 흐름
 
-항공권 데모 관련 파일:
+### 1. 항공권 검색 요청
 
-- `code/samples/python/scenarios/a2a/human-present/flights/`
-- `code/samples/python/src/roles/flight_shopping_agent/`
-- `code/samples/python/src/roles/flight_merchant_agent/`
+채팅창에 원하는 항공권 조건을 입력합니다.
 
-AP2 샘플 공통 코드 중 수정된 파일:
-
-- `code/samples/python/src/common/server.py`
-- `code/samples/python/src/roles/credentials_provider_agent/account_manager.py`
-
-시나리오 상세 README:
+도쿄 예시:
 
 ```text
-code/samples/python/scenarios/a2a/human-present/flights/README.md
+인천-도쿄 왕복 비행기표, 40만원 이하로 날짜 상관없이 구해줘
 ```
 
-## 참고 사항
+하와이 예시:
 
-이 프로젝트는 데모입니다. 실제 항공권을 예약하거나 실제 결제를 처리하지
-않습니다.
+```text
+인천에서 하와이 왕복 항공편을 10월 22일 출발, 10월 25일 귀국으로 찾아줘
+```
 
-ADK Web UI 커스터마이즈는 실행 스크립트에서 아래 파일을 통해 자동 적용됩니다.
+조건에 맞는 항공편이 없는 경우를 확인하려면 예산을 매우 낮게 입력할 수 있습니다.
+
+```text
+인천에서 도쿄로 가는 직항 왕복 항공편을 10만원 이하로 찾아줘
+```
+
+### 2. 항공편 카드 선택
+
+에이전트가 조건에 맞는 항공편을 찾으면, 채팅 메시지 흐름 안에 항공편 카드 3개가
+표시됩니다.
+
+카드에는 아래 정보가 표시됩니다.
+
+- 노선
+- 가격
+- 직항 또는 경유 여부
+- 추천 점수
+- 출발일
+- 귀국일
+- 소요 시간
+- 좌석 등급
+- Cart ID
+- 추천 설명
+
+원하는 항공편의 `이 항공편 선택` 버튼을 클릭하면 선택 메시지가 자동으로 채팅에
+입력됩니다.
+
+### 3. 결제 카드 선택
+
+항공편을 선택하면 에이전트가 사용 가능한 mock 결제 카드를 카드 UI로 보여줍니다.
+
+원하는 카드의 `이 카드 선택` 버튼을 클릭하면 결제 수단 선택 메시지가 자동으로
+채팅에 입력됩니다.
+
+### 4. OTP 입력
+
+mock 결제 프로세서가 OTP를 요청하면 아래 값을 입력합니다.
+
+```text
+123
+```
+
+### 5. 최종 영수증 확인
+
+결제가 완료되면 최종 결제 결과를 확인할 수 있습니다. 데모 UI의
+`Final Payment Receipt` 메뉴에서 완료된 예약 및 결제 정보를 모아볼 수 있습니다.
+
+## 사이트 실행 사진
+
+아래 위치에 실행 화면 이미지를 추가할 예정입니다.
+
+```markdown
+![Flight search demo](docs/images/flight-search-demo.png)
+![Payment card selection](docs/images/payment-card-selection.png)
+![Final payment receipt](docs/images/final-payment-receipt.png)
+```
+
+이미지를 추가할 때는 예를 들어 아래처럼 저장하면 됩니다.
+
+```text
+docs/images/flight-search-demo.png
+docs/images/payment-card-selection.png
+docs/images/final-payment-receipt.png
+```
+
+## 데모 영상
+
+아래 위치에 데모 영상을 추가할 예정입니다.
+
+```markdown
+[Demo video](docs/videos/flight-shopping-demo.mp4)
+```
+
+또는 YouTube, Google Drive, GitHub Release 등에 업로드한 뒤 링크를 넣어도
+됩니다.
+
+```markdown
+[Demo video](https://example.com/demo-video)
+```
+
+## 프로젝트 구조
+
+항공권 데모 관련 주요 파일:
+
+```text
+code/samples/python/scenarios/a2a/human-present/flights/
+code/samples/python/src/roles/flight_shopping_agent/
+code/samples/python/src/roles/flight_merchant_agent/
+```
+
+커스텀 UI 패치:
 
 ```text
 code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py
 ```
 
-항공편 mock 데이터와 조건 필터링은 아래 파일에 있습니다.
+Windows 실행 호환성 패치:
+
+```text
+code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
+```
+
+항공편 mock 데이터 및 조건 필터링:
 
 ```text
 code/samples/python/src/roles/flight_merchant_agent/sub_agents/catalog_agent.py
 ```
 
-## 원본 프로젝트
-
-이 데모는 Google AP2 샘플 저장소를 기반으로 만들었습니다.
+항공편 검색 도구:
 
 ```text
-https://github.com/google-agentic-commerce/AP2
+code/samples/python/src/roles/flight_shopping_agent/subagents/flight_shopper/tools.py
 ```
+
+결제 카드 선택 도구:
+
+```text
+code/samples/python/src/roles/flight_shopping_agent/subagents/payment_method_collector/tools.py
+```
+
+AP2 cart 모델 확장:
+
+```text
+code/sdk/python/ap2/models/cart.py
+```
+
+## 문제 해결
+
+### `Directory 'code/samples/python/src/roles' not found`
+
+저장소 루트가 아닌 위치에서 실행한 경우입니다. 프로젝트 루트로 이동한 뒤 다시
+실행하세요.
+
+```powershell
+cd "$env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent"
+```
+
+### `WinError 10014` 또는 일부 포트만 실행되는 경우
+
+Windows 환경에서 Python/uvicorn이 로컬 소켓을 열 때 listen backlog 문제로 일부
+서버가 바로 종료될 수 있습니다.
+
+이 프로젝트의 `run.ps1`은 Windows 호환성 패치 파일을
+`.venv\Lib\site-packages\sitecustomize.py`로 자동 복사해 `socket.listen()`
+backlog를 제한합니다.
+
+패치 원본:
+
+```text
+code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
+```
+
+정상 실행 상태에서는 아래 포트가 모두 `Listen` 상태여야 합니다.
+
+```powershell
+Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
+```
+
+가상환경 `.venv`를 삭제하고 다시 만들어도 `run.ps1`을 다시 실행하면 패치가
+자동으로 다시 적용됩니다.
+
+## 참고 사항
+
+- 이 프로젝트는 데모이며 실제 항공권 예약이나 실제 결제를 수행하지 않습니다.
+- 항공편, 결제 카드, OTP는 모두 mock 데이터입니다.
+- mock OTP 값은 `123`입니다.
+- 실제 API 키가 들어 있는 `.env` 파일은 커밋하지 마세요.

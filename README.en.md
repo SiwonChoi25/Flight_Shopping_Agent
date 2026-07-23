@@ -1,58 +1,83 @@
 # Flight Shopping Agent
 
-This repository contains a flight booking demo built on top of Google's Agent
-Payments Protocol (AP2) sample code.
+[한국어 README](README.md)
 
-The demo shows a user asking an AI shopping agent to search for round-trip
-flights, choose an itinerary, collect a card payment method, create AP2 checkout
-and payment mandates, complete an OTP-based mock card payment, and show the
-final payment receipt.
+This repository contains a flight shopping and payment demo built on top of Google's Agent Payments Protocol (AP2) sample code.
 
-## What This Demo Includes
+The user asks for flights in natural language, the agent searches deterministic mock flight data, and matching options are shown as clickable cards in the chat flow. The user can click a flight card and then click a payment card. The demo then walks through AP2 checkout mandate creation, payment mandate creation, mock OTP confirmation, and a final payment receipt.
 
-- A user-facing `flight_shopping_agent`.
-- A mock `flight_merchant_agent` with deterministic flight offers.
-- A credentials provider agent with mock payment cards.
-- A merchant payment processor agent with mock OTP confirmation.
-- A customized ADK web UI for the Flight Shopping Agent.
-- A flight comparison panel with price, timing, direct-flight status, and
-  recommendation scores.
-- A `Final Payment Receipt` menu that collects completed booking results.
+## Table of Contents
 
-## Main Scenario
+- [Demo Overview](#demo-overview)
+- [What Is Google AP2?](#what-is-google-ap2)
+- [How to Run](#how-to-run)
+- [Demo Flow](#demo-flow)
+- [Screenshots](#screenshots)
+- [Demo Video](#demo-video)
+- [Project Structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
 
-Example Tokyo request:
+## Demo Overview
+
+This project demonstrates how an AI shopping agent can handle a flight purchase request. It does not book real flights or process real payments. Flights, payment methods, and OTP confirmation are all backed by mock data.
+
+Main features:
+
+- Natural-language flight search requests
+- Mock flight search for destinations such as Tokyo and Hawaii
+- Filtering by budget, dates, direct-flight preference, and departure time windows
+- No-match behavior when the constraints are too strict
+- Three matching flight options displayed as cards inside the chat
+- Clickable flight selection
+- Clickable payment card selection inside the chat
+- AP2 checkout and payment mandate flow
+- Mock OTP payment confirmation with `123`
+- Final payment receipt display
+
+## What Is Google AP2?
+
+Google Agent Payments Protocol(AP2) is a protocol for agent-led commerce flows. It helps make the user's intent, approval, and payment authorization explicit when an AI agent helps discover products or services and complete a purchase.
+
+In this demo, AP2 is shown through a flight booking scenario:
+
+- The user gives the agent flight requirements.
+- The agent finds matching flight options.
+- The user selects the itinerary to purchase.
+- The user selects a payment method.
+- Checkout and payment mandates are created.
+- A mock payment processor completes payment after OTP confirmation.
+
+This repository is based on the Google AP2 sample project, with additional demo-focused changes such as flight comparison cards, Korean display text, expanded destination mock data, and clickable payment method cards.
+
+Original project:
 
 ```text
-Please run in verbose mode. I am traveling to Tokyo from September 4 to September 6, departing from Incheon Airport. Book a round-trip direct flight under KRW 400,000, with a morning outbound flight on September 4 and an afternoon return flight on September 6.
+https://github.com/google-agentic-commerce/AP2
 ```
 
-Example Hawaii request:
+## How to Run
 
-```text
-Please run in verbose mode. Book round-trip economy direct flights for a Hawaii trip from October 22 to October 25. The budget is under KRW 2,000,000. I need an afternoon outbound flight on October 22 and an afternoon return flight on October 25.
+### 1. Clone the repository
+
+```powershell
+git clone <your-repository-url>
+cd Flight_Shopping_Agent
 ```
 
-When the payment processor asks for the mock OTP, enter:
+If you already have the project locally, move to the repository root:
 
-```text
-123
+```powershell
+cd "$env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent"
 ```
 
-You can also try a no-match case by making the constraints too strict:
-
-```text
-Please run in verbose mode. Find a direct round-trip Tokyo flight under KRW 100,000.
-```
-
-## Prerequisites
+### 2. Prerequisites
 
 - Python 3.11 or higher
 - Python 3.12 is recommended on Windows
 - [`uv`](https://docs.astral.sh/uv/getting-started/installation/)
 - A Google API key from [Google AI Studio](https://aistudio.google.com/apikey)
 
-## Setup
+### 3. Create `.env`
 
 Create a `.env` file in the repository root:
 
@@ -60,17 +85,15 @@ Create a `.env` file in the repository root:
 GOOGLE_API_KEY=your_google_ai_studio_key_here
 ```
 
-An example is provided in `.env.example`.
+You can use `.env.example` as a reference.
 
 Do not commit your real `.env` file.
 
-## Run on Windows
+### 4. Run on Windows
 
-Run the script from the repository root. The script uses repository-relative
-paths, so it will fail if you run it from another directory.
+Run this command from the repository root:
 
 ```powershell
-cd $env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent
 powershell -ExecutionPolicy Bypass -File .\code\samples\python\scenarios\a2a\human-present\flights\run.ps1 -PythonVersion 3.12
 ```
 
@@ -80,50 +103,13 @@ Then open:
 http://127.0.0.1:8000/dev-ui
 ```
 
-You can also run the script directly once PowerShell is already in the
-repository root:
+If PowerShell is already in the repository root, you can also run:
 
 ```powershell
 .\code\samples\python\scenarios\a2a\human-present\flights\run.ps1
 ```
 
-## Windows Troubleshooting
-
-### `Directory 'code/samples/python/src/roles' not found`
-
-You are not running the script from the repository root. Move to the project
-directory and run the command again:
-
-```powershell
-cd $env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent
-```
-
-### `WinError 10014` or only some ports are listening
-
-On some Windows environments, Python/uvicorn can fail while opening local
-sockets because of the default listen backlog. When this happens, one or more
-of the demo processes on ports `8000` to `8003` exits immediately.
-
-The Windows `run.ps1` script automatically copies a compatibility patch into
-`.venv\Lib\site-packages\sitecustomize.py` to cap `socket.listen()` backlog to
-`1`.
-
-Patch source:
-
-```text
-code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
-```
-
-After startup, all four ports should be in the `Listen` state:
-
-```powershell
-Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
-```
-
-If you delete and recreate `.venv`, the patch inside `.venv` is removed, but it
-will be applied again the next time you run `run.ps1`.
-
-## Run on macOS or Linux
+### 5. Run on macOS or Linux
 
 From the repository root:
 
@@ -137,46 +123,178 @@ Then open:
 http://127.0.0.1:8000/dev-ui
 ```
 
+## Demo Flow
+
+### 1. Ask the agent to search flights
+
+Enter a request in the chat.
+
+Tokyo example:
+
+```text
+Find me a round-trip flight from Incheon to Tokyo under KRW 400,000. Dates do not matter.
+```
+
+Hawaii example:
+
+```text
+Find me a round-trip flight from Incheon to Hawaii, departing October 22 and returning October 25.
+```
+
+To test the no-match case, use a very low budget:
+
+```text
+Find me a direct round-trip flight from Incheon to Tokyo under KRW 100,000.
+```
+
+### 2. Select a flight card
+
+When the agent finds matching flights, three flight cards appear inside the chat message flow.
+
+Each card shows:
+
+- Route
+- Price
+- Direct or stopover status
+- Recommendation score
+- Departure date
+- Return date
+- Duration
+- Cabin
+- Cart ID
+- Recommendation summary
+
+Click `이 항공편 선택` on the flight you want. The selection message is automatically sent to the chat.
+
+### 3. Select a payment card
+
+After flight selection, the agent shows available mock payment methods as cards inside the chat.
+
+Click `이 카드 선택` on the payment method you want. The payment selection message is automatically sent to the chat.
+
+### 4. Enter OTP
+
+When the mock payment processor asks for an OTP, enter:
+
+```text
+123
+```
+
+### 5. Check the final receipt
+
+After payment is complete, the final booking/payment result is available in the demo UI. Use the `Final Payment Receipt` menu to review completed booking details.
+
+## Screenshots
+
+Screenshots will be added here.
+
+```markdown
+![Flight search demo](docs/images/flight-search-demo.png)
+![Payment card selection](docs/images/payment-card-selection.png)
+![Final payment receipt](docs/images/final-payment-receipt.png)
+```
+
+Suggested image paths:
+
+```text
+docs/images/flight-search-demo.png
+docs/images/payment-card-selection.png
+docs/images/final-payment-receipt.png
+```
+
+## Demo Video
+
+A demo video will be added here.
+
+```markdown
+[Demo video](docs/videos/flight-shopping-demo.mp4)
+```
+
+You can also link to a hosted video, such as YouTube, Google Drive, or a GitHub Release asset.
+
+```markdown
+[Demo video](https://example.com/demo-video)
+```
+
 ## Project Structure
 
 Flight demo files:
 
-- `code/samples/python/scenarios/a2a/human-present/flights/`
-- `code/samples/python/src/roles/flight_shopping_agent/`
-- `code/samples/python/src/roles/flight_merchant_agent/`
-
-Modified shared AP2 sample files:
-
-- `code/samples/python/src/common/server.py`
-- `code/samples/python/src/roles/credentials_provider_agent/account_manager.py`
-
-More detailed scenario instructions are available in:
-
 ```text
-code/samples/python/scenarios/a2a/human-present/flights/README.md
+code/samples/python/scenarios/a2a/human-present/flights/
+code/samples/python/src/roles/flight_shopping_agent/
+code/samples/python/src/roles/flight_merchant_agent/
 ```
 
-## Notes
-
-This project is a demo implementation using mock flight and payment data. It
-does not book real flights or process real payments.
-
-The customized ADK UI is applied automatically by the run scripts through:
+Custom UI patch:
 
 ```text
 code/samples/python/scenarios/a2a/human-present/flights/patch_adk_ui.py
 ```
 
-Mock flight data and deterministic constraint filtering live in:
+Windows compatibility patch:
+
+```text
+code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
+```
+
+Mock flight data and constraint filtering:
 
 ```text
 code/samples/python/src/roles/flight_merchant_agent/sub_agents/catalog_agent.py
 ```
 
-## Original Project
-
-This demo is based on Google's AP2 sample repository:
+Flight search tool:
 
 ```text
-https://github.com/google-agentic-commerce/AP2
+code/samples/python/src/roles/flight_shopping_agent/subagents/flight_shopper/tools.py
 ```
+
+Payment method selection tool:
+
+```text
+code/samples/python/src/roles/flight_shopping_agent/subagents/payment_method_collector/tools.py
+```
+
+AP2 cart model extension:
+
+```text
+code/sdk/python/ap2/models/cart.py
+```
+
+## Troubleshooting
+
+### `Directory 'code/samples/python/src/roles' not found`
+
+The script was run from a directory other than the repository root. Move to the project root and run it again:
+
+```powershell
+cd "$env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent"
+```
+
+### `WinError 10014` or only some ports are listening
+
+On some Windows environments, Python/uvicorn can fail while opening local sockets because of the default listen backlog. When that happens, one or more demo processes on ports `8000` to `8003` may exit immediately.
+
+The Windows `run.ps1` script automatically copies a compatibility patch into `.venv\Lib\site-packages\sitecustomize.py` to cap `socket.listen()` backlog.
+
+Patch source:
+
+```text
+code/samples/python/scenarios/a2a/human-present/flights/sitecustomize_windows.py
+```
+
+After startup, all four ports should be in the `Listen` state:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
+```
+
+If you delete and recreate `.venv`, the patch inside `.venv` is removed, but it will be applied again the next time you run `run.ps1`.
+
+## Notes
+
+- This is a demo project. It does not book real flights or process real payments.
+- Flights, payment methods, and OTP are mock data.
+- The mock OTP value is `123`.
+- Do not commit a real `.env` file.
