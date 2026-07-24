@@ -5,8 +5,10 @@
 This repository contains a flight shopping and payment demo built on top of
 Google's Agent Payments Protocol (AP2) sample code.
 
-| :---: | :---: | | ![demo start](docs/images/agent1.png) |
-![flight selection](docs/images/flight_choice.png) |
+<p align="center">
+  <img src="docs/images/agent1.png" width="48%">
+  <img src="docs/images/flight_choice.png" width="48%">
+</p>
 
 The user asks for flights in natural language, the agent searches deterministic
 mock flight data, and matching options are shown as clickable cards in the chat
