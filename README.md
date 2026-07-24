@@ -5,7 +5,7 @@
 Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 검색 및
 결제 데모 프로젝트입니다.
 
-| ![demo start](docs/images/agent1.png) |
+| :---: | :---: | | ![demo start](docs/images/agent1.png) |
 ![flight selection](docs/images/flight_choice.png) |
 
 사용자는 채팅으로 항공권 조건을 요청하고, 에이전트는 조건에 맞는 mock 항공편을
