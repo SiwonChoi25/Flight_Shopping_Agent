@@ -5,6 +5,9 @@
 Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공권 검색 및
 결제 데모 프로젝트입니다.
 
+| ![demo start](docs/images/agent1.png) |
+![flight selection](docs/images/flight_choice.png) |
+
 사용자는 채팅으로 항공권 조건을 요청하고, 에이전트는 조건에 맞는 mock 항공편을
 찾아 카드 UI로 제안합니다. 사용자는 원하는 항공편과 결제 카드를 클릭해서 선택할
 수 있으며, 데모는 AP2 checkout mandate와 payment mandate 생성, mock OTP 결제,
@@ -17,7 +20,6 @@ Google Agent Payments Protocol(AP2) 샘플 코드를 기반으로 만든 항공�
 - [실행 방법](#실행-방법)
 - [실행 흐름](#실행-흐름)
 - [사이트 실행 사진](#사이트-실행-사진)
-- [데모 영상](#데모-영상)
 - [프로젝트 구조](#프로젝트-구조)
 - [문제 해결](#문제-해결)
 
@@ -234,21 +236,6 @@ mock 결제 프로세서가 OTP를 요청하면 아래 값을 입력합니다.
 ### 9. 최종 결제 영수증 확인
 
 ![Final payment receipt](docs/images/final_record.png)
-
-## 데모 영상
-
-아래 위치에 데모 영상을 추가할 예정입니다.
-
-```markdown
-[Demo video](docs/videos/flight-shopping-demo.mp4)
-```
-
-또는 YouTube, Google Drive, GitHub Release 등에 업로드한 뒤 링크를 넣어도
-됩니다.
-
-```markdown
-[Demo video](https://example.com/demo-video)
-```
 
 ## 프로젝트 구조
 
