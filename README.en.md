@@ -2,9 +2,14 @@
 
 [한국어 README](README.md)
 
-This repository contains a flight shopping and payment demo built on top of Google's Agent Payments Protocol (AP2) sample code.
+This repository contains a flight shopping and payment demo built on top of
+Google's Agent Payments Protocol (AP2) sample code.
 
-The user asks for flights in natural language, the agent searches deterministic mock flight data, and matching options are shown as clickable cards in the chat flow. The user can click a flight card and then click a payment card. The demo then walks through AP2 checkout mandate creation, payment mandate creation, mock OTP confirmation, and a final payment receipt.
+The user asks for flights in natural language, the agent searches deterministic
+mock flight data, and matching options are shown as clickable cards in the chat
+flow. The user can click a flight card and then click a payment card. The demo
+then walks through AP2 checkout mandate creation, payment mandate creation, mock
+OTP confirmation, and a final payment receipt.
 
 ## Table of Contents
 
@@ -19,13 +24,16 @@ The user asks for flights in natural language, the agent searches deterministic 
 
 ## Demo Overview
 
-This project demonstrates how an AI shopping agent can handle a flight purchase request. It does not book real flights or process real payments. Flights, payment methods, and OTP confirmation are all backed by mock data.
+This project demonstrates how an AI shopping agent can handle a flight purchase
+request. It does not book real flights or process real payments. Flights,
+payment methods, and OTP confirmation are all backed by mock data.
 
 Main features:
 
 - Natural-language flight search requests
 - Mock flight search for destinations such as Tokyo and Hawaii
-- Filtering by budget, dates, direct-flight preference, and departure time windows
+- Filtering by budget, dates, direct-flight preference, and departure time
+  windows
 - No-match behavior when the constraints are too strict
 - Three matching flight options displayed as cards inside the chat
 - Clickable flight selection
@@ -36,7 +44,9 @@ Main features:
 
 ## What Is Google AP2?
 
-Google Agent Payments Protocol(AP2) is a protocol for agent-led commerce flows. It helps make the user's intent, approval, and payment authorization explicit when an AI agent helps discover products or services and complete a purchase.
+Google Agent Payments Protocol(AP2) is a protocol for agent-led commerce flows.
+It helps make the user's intent, approval, and payment authorization explicit
+when an AI agent helps discover products or services and complete a purchase.
 
 In this demo, AP2 is shown through a flight booking scenario:
 
@@ -47,7 +57,9 @@ In this demo, AP2 is shown through a flight booking scenario:
 - Checkout and payment mandates are created.
 - A mock payment processor completes payment after OTP confirmation.
 
-This repository is based on the Google AP2 sample project, with additional demo-focused changes such as flight comparison cards, Korean display text, expanded destination mock data, and clickable payment method cards.
+This repository is based on the Google AP2 sample project, with additional
+demo-focused changes such as flight comparison cards, Korean display text,
+expanded destination mock data, and clickable payment method cards.
 
 Original project:
 
@@ -149,7 +161,8 @@ Find me a direct round-trip flight from Incheon to Tokyo under KRW 100,000.
 
 ### 2. Select a flight card
 
-When the agent finds matching flights, three flight cards appear inside the chat message flow.
+When the agent finds matching flights, three flight cards appear inside the chat
+message flow.
 
 Each card shows:
 
@@ -164,13 +177,16 @@ Each card shows:
 - Cart ID
 - Recommendation summary
 
-Click `이 항공편 선택` on the flight you want. The selection message is automatically sent to the chat.
+Click `이 항공편 선택` on the flight you want. The selection message is
+automatically sent to the chat.
 
 ### 3. Select a payment card
 
-After flight selection, the agent shows available mock payment methods as cards inside the chat.
+After flight selection, the agent shows available mock payment methods as cards
+inside the chat.
 
-Click `이 카드 선택` on the payment method you want. The payment selection message is automatically sent to the chat.
+Click `이 카드 선택` on the payment method you want. The payment selection
+message is automatically sent to the chat.
 
 ### 4. Enter OTP
 
@@ -182,25 +198,49 @@ When the mock payment processor asks for an OTP, enter:
 
 ### 5. Check the final receipt
 
-After payment is complete, the final booking/payment result is available in the demo UI. Use the `Final Payment Receipt` menu to review completed booking details.
+After payment is complete, the final booking/payment result is available in the
+demo UI. Use the `Final Payment Receipt` menu to review completed booking
+details.
 
 ## Screenshots
 
-Screenshots will be added here.
+These are actual screenshots from the demo.
 
-```markdown
-![Flight search demo](docs/images/flight-search-demo.png)
-![Payment card selection](docs/images/payment-card-selection.png)
-![Final payment receipt](docs/images/final-payment-receipt.png)
-```
+### 1. Start Screen
 
-Suggested image paths:
+![Start screen](docs/images/start.png)
 
-```text
-docs/images/flight-search-demo.png
-docs/images/payment-card-selection.png
-docs/images/final-payment-receipt.png
-```
+### 2. Flight Search Request
+
+![Flight search demo](docs/images/agent1.png)
+
+### 3. Flight Selection Cards
+
+![Flight selection](docs/images/flight_choice.png)
+
+### 4. After Selecting a Flight
+
+![Flight selected](docs/images/flight_choice_after.png)
+
+### 5. Payment Card Selection
+
+![Payment card selection](docs/images/card_choice.png)
+
+### 6. After Selecting a Payment Card
+
+![Payment card selected](docs/images/card_choice_after.png)
+
+### 7. Enter OTP
+
+![OTP number](docs/images/otp.png)
+
+### 8. Flight Payment Completed
+
+![Final finished](docs/images/finish.png)
+
+### 9. Check the Final Payment Receipt
+
+![Final payment receipt](docs/images/final_record.png)
 
 ## Demo Video
 
@@ -210,7 +250,8 @@ A demo video will be added here.
 [Demo video](docs/videos/flight-shopping-demo.mp4)
 ```
 
-You can also link to a hosted video, such as YouTube, Google Drive, or a GitHub Release asset.
+You can also link to a hosted video, such as YouTube, Google Drive, or a GitHub
+Release asset.
 
 ```markdown
 [Demo video](https://example.com/demo-video)
@@ -266,7 +307,8 @@ code/sdk/python/ap2/models/cart.py
 
 ### `Directory 'code/samples/python/src/roles' not found`
 
-The script was run from a directory other than the repository root. Move to the project root and run it again:
+The script was run from a directory other than the repository root. Move to the
+project root and run it again:
 
 ```powershell
 cd "$env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent"
@@ -274,9 +316,12 @@ cd "$env:USERPROFILE\Desktop\gcp\flight_2\Flight_Shopping_Agent"
 
 ### `WinError 10014` or only some ports are listening
 
-On some Windows environments, Python/uvicorn can fail while opening local sockets because of the default listen backlog. When that happens, one or more demo processes on ports `8000` to `8003` may exit immediately.
+On some Windows environments, Python/uvicorn can fail while opening local
+sockets because of the default listen backlog. When that happens, one or more
+demo processes on ports `8000` to `8003` may exit immediately.
 
-The Windows `run.ps1` script automatically copies a compatibility patch into `.venv\Lib\site-packages\sitecustomize.py` to cap `socket.listen()` backlog.
+The Windows `run.ps1` script automatically copies a compatibility patch into
+`.venv\Lib\site-packages\sitecustomize.py` to cap `socket.listen()` backlog.
 
 Patch source:
 
@@ -290,11 +335,13 @@ After startup, all four ports should be in the `Listen` state:
 Get-NetTCPConnection -LocalPort 8000,8001,8002,8003
 ```
 
-If you delete and recreate `.venv`, the patch inside `.venv` is removed, but it will be applied again the next time you run `run.ps1`.
+If you delete and recreate `.venv`, the patch inside `.venv` is removed, but it
+will be applied again the next time you run `run.ps1`.
 
 ## Notes
 
-- This is a demo project. It does not book real flights or process real payments.
+- This is a demo project. It does not book real flights or process real
+  payments.
 - Flights, payment methods, and OTP are mock data.
 - The mock OTP value is `123`.
 - Do not commit a real `.env` file.

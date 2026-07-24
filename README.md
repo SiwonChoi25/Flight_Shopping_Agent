@@ -197,21 +197,43 @@ mock 결제 프로세서가 OTP를 요청하면 아래 값을 입력합니다.
 
 ## 사이트 실행 사진
 
-아래 위치에 실행 화면 이미지를 추가할 예정입니다.
+실제 데모 실행 화면입니다.
 
-```markdown
-![Flight search demo](docs/images/flight-search-demo.png)
-![Payment card selection](docs/images/payment-card-selection.png)
-![Final payment receipt](docs/images/final-payment-receipt.png)
-```
+### 1. 시작 화면
 
-이미지를 추가할 때는 예를 들어 아래처럼 저장하면 됩니다.
+![Start screen](docs/images/start.png)
 
-```text
-docs/images/flight-search-demo.png
-docs/images/payment-card-selection.png
-docs/images/final-payment-receipt.png
-```
+### 2. 항공편 검색 요청
+
+![Flight search demo](docs/images/agent1.png)
+
+### 3. 항공편 선택 카드
+
+![Flight selection](docs/images/flight_choice.png)
+
+### 4. 항공편 선택 후 진행
+
+![Flight selected](docs/images/flight_choice_after.png)
+
+### 5. 결제 카드 선택
+
+![Payment card selection](docs/images/card_choice.png)
+
+### 6. 결제 카드 선택 후 진행
+
+![Payment card selected](docs/images/card_choice_after.png)
+
+### 7. OTP 번호 입력
+
+![OTP number](docs/images/otp.png)
+
+### 8. 항공편 결제 완료
+
+![Final finished](docs/images/finish.png)
+
+### 9. 최종 결제 영수증 확인
+
+![Final payment receipt](docs/images/final_record.png)
 
 ## 데모 영상
 
